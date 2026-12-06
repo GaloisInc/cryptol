@@ -60,7 +60,7 @@
     "publish": "node esbuild.js && vsce publish"
   },
   "dependencies": {
-    "@vscode/vsce": "^3.6.0",
+    "@vscode/vsce": "^4.1.1",
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
