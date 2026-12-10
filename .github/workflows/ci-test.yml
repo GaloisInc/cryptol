@@ -95,7 +95,7 @@ jobs:
           python-version: '3.12'
 
       - if: matrix.suite == 'rpc'
-        uses: abatilo/actions-poetry@v3
+        uses: abatilo/actions-poetry@v4
         with:
           poetry-version: 1.4.2
 
