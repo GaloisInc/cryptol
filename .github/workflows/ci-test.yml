@@ -97,7 +97,7 @@ jobs:
       - if: matrix.suite == 'rpc'
         uses: abatilo/actions-poetry@v3
         with:
-          poetry-version: 1.4.2
+          poetry-version: 2.5.3
 
       - uses: actions/download-artifact@v4
         with:
