@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      Allow Cryptol to dynamically load .dylib files that are not signed using
+      the same Apple team ID as the Cryptol binary. This is essential for
+      making Cryptol's FFI feature work on macOS, as most FFI-related .dylib
+      files are going to be produced by the end user, not Galois (who signs
+      Cryptol binaries distributed on GitHub).
+    -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+</dict>
+</plist>

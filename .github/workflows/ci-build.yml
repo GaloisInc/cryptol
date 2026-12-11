@@ -142,6 +142,7 @@ jobs:
             --force \
             --options runtime \
             --sign "$IDENTITY_NAME" \
+            --entitlements .github/entitlements.plist \
             dist/bin/*
 
       # On macOS, notarize the binaries so that users can run them without
