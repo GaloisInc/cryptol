@@ -72,6 +72,11 @@
   present in interface").
   ([#2163](https://github.com/GaloisInc/cryptol/issues/2163))
 
+* The REPL can now evaluate expressions when `tcSolver` is CVC5. Previously,
+  CVC5 answered `unknown` to the queries used to pick types for REPL
+  expressions, so evaluation failed with "Cannot evaluate polymorphic value".
+  ([#2177](https://github.com/GaloisInc/cryptol/issues/2177))
+
 # 3.6.0 -- 2026-09-08
 
 ## Language changes

@@ -61,7 +61,7 @@ import Cryptol.TypeCheck.Type
 import Cryptol.TypeCheck.InferTypes
 import Cryptol.TypeCheck.Solver.InfNat(Nat'(..))
 import Cryptol.TypeCheck.TypePat hiding ((~>),(~~>))
-import Cryptol.TypeCheck.Subst(Subst)
+import Cryptol.TypeCheck.Subst(Subst,apSubst,listSubst)
 import Cryptol.Utils.Panic
 import Cryptol.Utils.PP ( Doc, pp )
 
@@ -300,19 +300,36 @@ tryGetModel sol as ps =
      mapM_ (assume sol tvs) ps
      sat <- check sol
      su <- case sat of
-             SMT.Sat ->
-               case as of
-                 [] -> return (Just [])
-                 _ -> do res <- SMT.getExprs (solver sol) (Map.elems tvs)
-                         let parse x = do e <- Map.lookup x tvs
-                                          t <- parseNum =<< lookup e res
-                                          return (x, t)
-                         return (mapM parse as)
-             _ -> return Nothing
+             SMT.Sat   -> getModel tvs
+             -- Some solvers (e.g., CVC5) cannot decide the quantified axioms
+             -- in the typechecker prelude, so they answer `unknown` even
+             -- when a model exists.  In that case, use the solver's candidate
+             -- model, but only if it really satisfies the constraints.
+             SMT.Unknown ->
+               do mb <- try (getModel tvs)
+                           :: IO (Either IOException (Maybe [(TVar, Nat')]))
+                  case mb of
+                    Left _    -> return Nothing
+                    Right mdl -> return (mdl >>= validate)
+             SMT.Unsat -> return Nothing
      pop sol
      return su
 
   where
+  getModel tvs =
+    case as of
+      [] -> return (Just [])
+      _ -> do res <- SMT.getExprs (solver sol) (Map.elems tvs)
+              let parse x = do e <- Map.lookup x tvs
+                               t <- parseNum =<< lookup e res
+                               return (x, t)
+              return (mapM parse as)
+
+  validate mdl
+    | null (concatMap pSplitAnd (apSubst su ps)) = Just mdl
+    | otherwise                                   = Nothing
+    where su = listSubst [ (x, tNat' n) | (x,n) <- mdl ]
+
   parseNum a
     | SMT.Other s <- a
     , SMT.List [con,val,isFin,isErr] <- s
@@ -321,6 +338,7 @@ tryGetModel sol as ps =
     , SMT.Atom fin         <- isFin
     , SMT.Atom v           <- val
     , Just n               <- readMaybe v
+    , n >= 0
     = Just (if fin == "false" then Inf else Nat n)
 
   parseNum _ = Nothing

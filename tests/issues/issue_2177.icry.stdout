@@ -1,0 +1,14 @@
+Loading module Cryptol
+True
+Showing a specific instance of polymorphic result:
+  * Using 'Integer' for the type of '(expression)'
+1
+Showing a specific instance of polymorphic result:
+  * Using '0' for type wildcard (_)
+0x0
+Showing a specific instance of polymorphic result:
+  * Using 'Integer' for type of sequence member
+[1, 2]
+Showing a specific instance of polymorphic result:
+  * Using '4' for signature variable 'a'
+0x0
