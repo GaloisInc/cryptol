@@ -1,0 +1,12 @@
+// CVC5 answers `unknown` to queries involving the quantified axioms of the
+// typechecker prelude, so REPL defaulting must use its candidate model.
+:set tcSolver = cvc5 --lang smt2 --incremental
+True
+1
+zero : [_]
+[1, 2]
+:{
+z : {a} (fin a, a >= 4) => [a]
+z = zero
+:}
+z
